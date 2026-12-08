@@ -14,13 +14,23 @@ class ExpensesList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       itemCount: expenses.length,
-      itemBuilder: (ctx, index) => Dismissible(
+      itemBuilder: (ctx, index) {
+        final expense = expenses[index];
+        return Dismissible(
+        background: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          color: Theme.of(context).colorScheme.errorContainer,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Icon(Icons.delete, color: Theme.of(context).colorScheme.onErrorContainer),
+        ),
         onDismissed: (direction) {
-          onRemoveExpense(expenses[index]);
+          onRemoveExpense(expense);
         },
-        key: ValueKey(expenses[index]),
-        child: ExpenseItem(expense: expenses[index]),
-      ),
+        key: ValueKey(expense.id),
+        child: ExpenseItem(expense: expense),
+        );
+      },
     );
   }
 }

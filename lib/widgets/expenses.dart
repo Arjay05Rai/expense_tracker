@@ -1,4 +1,4 @@
-//expenses
+import 'package:expense_tracker/widgets/chart/chart.dart';
 import 'package:expense_tracker/widgets/expenses_list.dart';
 import 'package:expense_tracker/models/expense.dart';
 import 'package:expense_tracker/widgets/new_expense.dart';
@@ -21,14 +21,34 @@ class _ExpensesState extends State<Expenses> {
   }
 
   void _removeExpense(Expense expense) {
+    final expenseIndex = _registeredExpenses.indexOf(expense);
+    if (expenseIndex == -1) return;
     setState(() {
-      _registeredExpenses.remove(expense);
+      _registeredExpenses.removeAt(expenseIndex);
     });
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 3),
+        content: const Text('Expense Deleted'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            setState(() {
+              _registeredExpenses.insert(expenseIndex, expense);
+            });
+          },
+        ),
+      ),
+    );
   }
 
   void _openAddExpenseOverlay() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => NewExpense(onAddExpense: _addExpense),
     );
   }
@@ -65,9 +85,11 @@ class _ExpensesState extends State<Expenses> {
       ),
       body: Column(
         children: [
-          Text("Chart Here..."),
+          Chart(expenses: _registeredExpenses),
           Expanded(
-            child: ExpensesList(
+            child: _registeredExpenses.isEmpty
+                ? const Center(child: Text('No Expenses found. Click + to add one!'))
+                : ExpensesList(
               onRemoveExpense: _removeExpense,
               expenses: _registeredExpenses,
             ),

@@ -35,6 +35,7 @@ class _NewExpenseState extends State<NewExpense> {
       firstDate: firstDate,
       lastDate: now,
     );
+    if (!mounted || pickedDate == null) return;
     setState(() {
       _selectedDate = pickedDate;
     });
@@ -42,7 +43,7 @@ class _NewExpenseState extends State<NewExpense> {
 
   void _submitExpenseData() {
     final enteredAmount = double.tryParse(_amountController.text);
-    final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
+    final amountIsInvalid = enteredAmount == null || !enteredAmount.isFinite || enteredAmount <= 0;
     if (_titleController.text.trim().isEmpty ||
         amountIsInvalid ||
         _selectedDate == null) {
@@ -68,7 +69,7 @@ class _NewExpenseState extends State<NewExpense> {
     //Save the stuff
     widget.onAddExpense(
       Expense(
-        title: _titleController.text,
+        title: _titleController.text.trim(),
         amount: enteredAmount,
         date: _selectedDate!,
         category: _selectedCategory,
@@ -79,9 +80,10 @@ class _NewExpenseState extends State<NewExpense> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(16),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.viewInsetsOf(context).bottom + 16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _titleController,
@@ -95,7 +97,7 @@ class _NewExpenseState extends State<NewExpense> {
                 child: TextField(
                   controller: _amountController,
                   maxLength: 10,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                     prefixText: '\$',
                     label: Text("Amount"),
@@ -110,7 +112,7 @@ class _NewExpenseState extends State<NewExpense> {
                   children: [
                     Text(
                       _selectedDate == null
-                          ? 'Selected Date'
+                          ? 'No date'
                           : formatter.format(_selectedDate!),
                     ),
                     IconButton(
@@ -125,9 +127,12 @@ class _NewExpenseState extends State<NewExpense> {
             ],
           ),
           //Put Amount TextField
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              DropdownButton(
+              DropdownButton<Category>(
                 value: _selectedCategory,
                 items: Category.values
                     .map(
@@ -146,14 +151,12 @@ class _NewExpenseState extends State<NewExpense> {
                   });
                 },
               ),
-              Spacer(),
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
                 child: Text("Cancel"),
               ),
-              SizedBox(width: 5),
               ElevatedButton(
                 onPressed: () {
                   _submitExpenseData();
